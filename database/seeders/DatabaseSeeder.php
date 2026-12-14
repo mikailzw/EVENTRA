@@ -26,6 +26,14 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
+        User::query()->updateOrCreate(
+            ['email' => 'simik@gmail.com'],
+            [
+                'name' => 'Admin SIMIK',
+                'password' => Hash::make('simik123'),
+            ]
+        );
+
         $categoriesData = [
             [
                 'name' => 'Rapat',

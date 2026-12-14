@@ -59,14 +59,6 @@
                     Masuk ke EVENTRA
                 </button>
             </form>
-
-            @if (app()->environment('local'))
-                <div class="mt-6 rounded-lg bg-slate-50 border border-slate-200 px-4 py-3 text-xs text-slate-600">
-                    <div class="font-semibold text-slate-700 mb-1">Akun Default (Local):</div>
-                    <div>Email: <code class="font-mono text-slate-900">admin@eventra.id</code></div>
-                    <div>Password: <code class="font-mono text-slate-900">password</code></div>
-                </div>
-            @endif
         </div>
     </div>
 </body>

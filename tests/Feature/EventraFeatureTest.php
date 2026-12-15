@@ -6,6 +6,7 @@ use App\Models\Activity;
 use App\Models\Category;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class EventraFeatureTest extends TestCase
@@ -150,6 +151,45 @@ class EventraFeatureTest extends TestCase
             ->assertSessionHas('success');
 
         $this->assertDatabaseMissing('categories', ['id' => $category->id]);
+    }
+
+    public function test_category_can_be_deleted_when_referenced_by_legacy_items_table(): void
+    {
+        $this->actingAs($this->user);
+
+        $category = Category::query()->create([
+            'name' => 'Elektronik',
+            'description' => 'Kategori lama',
+        ]);
+
+        $roomId = DB::table('rooms')->insertGetId([
+            'name' => 'Gudang',
+            'location' => 'Lantai 1',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $itemId = DB::table('items')->insertGetId([
+            'code' => 'ITM-001',
+            'name' => 'Proyektor',
+            'category_id' => $category->id,
+            'room_id' => $roomId,
+            'quantity' => 1,
+            'condition' => 'Baik',
+            'recorded_at' => now()->toDateString(),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $this->delete("/categories/{$category->id}")
+            ->assertRedirect('/categories')
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseMissing('categories', ['id' => $category->id]);
+        $this->assertDatabaseHas('items', [
+            'id' => $itemId,
+            'category_id' => null,
+        ]);
     }
 
     public function test_activity_crud_validation_search_and_filters(): void

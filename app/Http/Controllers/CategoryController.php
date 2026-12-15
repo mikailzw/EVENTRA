@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -96,7 +97,12 @@ class CategoryController extends Controller
                 ->with('error', 'Kategori tidak dapat dihapus karena masih digunakan oleh data kegiatan.');
         }
 
-        $category->delete();
+        try {
+            $category->delete();
+        } catch (QueryException) {
+            return redirect()->route('categories.index')
+                ->with('error', 'Kategori tidak dapat dihapus karena masih direferensikan oleh data lain.');
+        }
 
         return redirect()->route('categories.index')
             ->with('success', 'Kategori kegiatan berhasil dihapus.');
